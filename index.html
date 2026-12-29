@@ -9,7 +9,7 @@ if(config.apiKey=='PASTE'){$('m').textContent='Setup needed: add your Firebase s
 const {initializeApp}=await import(V+'app.js'),A=await import(V+'auth.js'),F=await import(V+'firestore.js');
 const app=initializeApp(config),auth=A.getAuth(app),db=F.getFirestore(app);
 const T=['Software Programming & Embedded Systems (Y1-Y3)','Software Development (L3-L5)','Computer Systems & Architecture (L3-L5)','Networking & Internet Technology (L3-L5)','Accounting (Y1-Y3 or S4-S6)'];
-const LV=[['Y1','Y2','Y3'],['L3','L4','L5'],['L3','L4','L5'],['L3','L4','L5'],['Y1','Y2','Y3','S4','S5','S6']];
+const LV=[['Y1','Y2','Y3'],['L3','L4','L5'],['L3','L4','L5'],['L3','L4','L5'],['S4','S5','S6']];
 const K={
 HTML:['HTML gives a web page its structure using tags.','<h1>My school</h1>\n<p>Welcome!</p>','Make a page with a heading and a list of 3 subjects.'],
 CSS:['CSS controls colors, sizes and layout.','h1 { color: blue; }\np { font-size: 18px; }','Give your page a background color.'],
@@ -27,8 +27,6 @@ React:['React builds pages from reusable components.','function Hello() {\n  ret
 Networking:['An IP address identifies a device. A router connects networks.','192.168.1.10 /24\nNetwork: 192.168.1.0\nUsable hosts: 254','Name the network of 192.168.5.77 /24.'],
 'Accounting equation':['What a business owns equals what it owes plus the owner’s share.','Assets = Liabilities + Capital\n500,000 = 200,000 + 300,000','Assets are 900,000 and liabilities 350,000. Find capital.'],
 'Debit and credit':['Each transaction has equal debits and credits.','Buy a desk for cash:\nDebit Furniture 40,000\nCredit Cash 40,000','Record rent paid in cash.']};
-const web=['HTML','CSS','JavaScript'];
-const CO=[['C','C++','Embedded systems','Python',...web],[...web,'PHP','Python','Node.js','React','C','C++','C#','Ruby'],['Computer architecture','C','C++','Python','Networking'],['Networking','Python',...web,'PHP'],['Accounting equation','Debit and credit']];
 const L3={HTML:[
 ['Page structure','Every page has a head (information) and a body (what you see).','<!doctype html>\n<html>\n<head><title>Me</title></head>\n<body><h1>Hello</h1></body>\n</html>','Create a page about yourself.'],
 ['Links and images','a makes a link. img shows a picture; alt describes it.','<a href="https://www.rtb.gov.rw">RTB</a>\n<img src="school.jpg" alt="My school">','Add two links to your page.'],
@@ -44,20 +42,40 @@ JavaScript:[
 ['Conditions','if runs code only when something is true.','if (marks >= 50) console.log("Pass");\nelse console.log("Try again");','Show a grade for a mark.'],
 ['Loops','A loop repeats code.','for (let i = 1; i <= 5; i++) console.log(i);','Print the table of 7.'],
 ['Functions and events','A function is reusable code. An event can run it.','function greet() { alert("Hi"); }\ndocument.querySelector("button").onclick = greet;','Make a button that shows the time.']]};
+const C=[
+['Embedded System Hardware Design|Web User Interface Development|Web Application Development using PHP|Basics of Database Development|Applied Computer Basics|Programming Fundamentals and Version Control',
+'Embedded Systems Software Integration|Data Structures and Algorithms using C++|Fundamentals of OOP with Java|Advanced Java|Advanced Database|Software Engineering|Advanced Networking|Project-Based Learning|GUI Programming',
+'GUI Design|Embedded Systems Fundamentals|Software Programming Basics|Computer Systems and Architecture|Version Control and Project Requirements'],
+['Website Development|JavaScript Fundamentals|Vue.js Framework|UI/UX Design|Graphics Design|Version Control|Project Requirements Analysis',
+'Backend Application Development (Node.js)|Backend System Design|Data Structure and Algorithm Fundamentals|Database Development|PHP Programming|Networking and Windows Server Admin',
+'Python Programming|Frontend Application Development (React)|Mobile App Development|NoSQL Database Development|Machine Learning|DevOps Techniques|Blockchain Fundamentals|Quality Assurance'],
+['Assemble PCB and Computer System|Computer System Maintenance|Computer Peripherals Deployment|Electronic Circuit Implementation|Basic Technical Drawing|Fundamentals of Electricity|Basic Electronics|Networking Fundamentals',
+'Embedded Hardware|Embedded Firmware|System Refurbishment|LED/LCD Screens and Electronic Enclosures',
+'Windows Server Administration|Hobby Kernel Development|Computer Power System Development|Cloud Computing Services|Data Structure and Algorithm using C|System Automation with PLC'],
+['Network Fundamentals|Setup LAN|Setup Wireless Network|Install CCTV System|Setup VoIP System|Install IoT System',
+'Windows Server Administration|Fiber Optic Network Deployment|WAN and Wireless Network Setup|IoT System Development|IoT Web Applications using PHP|Database Development|CCTV and VoIP Systems',
+'Linux and Windows Server Administration|Cybersecurity|Cloud Computing and Data Center|Advanced Routing, Switching and Network Design|Fiber Optic Technology|CCTV and VoIP Systems|IoT and Emerging Technologies|Python Programming Fundamentals'],
+['Financial Accounting|Management Accounting|Taxation|Mathematics for Accounting|ICT in Accounting|Entrepreneurship',
+'Financial Accounting|Management Accounting|Taxation|ICT in Accounting|Auditing|Entrepreneurship|Mathematics|General Studies and Communication Skills|English|French|Kinyarwanda|Physical Education and Sports',
+'Financial Accounting|Management Accounting|Auditing|Taxation|ICT in Accounting|Entrepreneurship|Subsidiary Mathematics|English|General Studies and Communication Skills']];
+const one=(k,title='Introduction')=>[title,...K[k]];
+const B={'1L3 Website Development':[...L3.HTML,...L3.CSS],'1L3 JavaScript Fundamentals':L3.JavaScript,'0Y1 Web Application Development using PHP':[one('PHP')],'1L4 PHP Programming':[one('PHP')],'1L4 Backend Application Development (Node.js)':[one('Node.js')],'1L5 Python Programming':[one('Python')],'1L5 Frontend Application Development (React)':[one('React')],'2L5 Data Structure and Algorithm using C':[one('C')],'3L3 Network Fundamentals':[one('Networking','IP addresses')],'3L5 Python Programming Fundamentals':[one('Python')],'4S4 Financial Accounting':[one('Accounting equation','Accounting equation'),one('Debit and credit','Debit and credit')]};
+const lvl=()=>me.role=='student'?me.level:(level||me.level||LV[me.trade][0]);
+const mineQ=()=>[F.where('trade','==',me.trade),F.where('level','==',lvl())];
+function picker(){if(me.role=='student')return;const sel=el('select',null,card('Choose level to manage'));LV[me.trade].forEach(x=>el('option',x,sel));sel.value=lvl();sel.onchange=()=>{level=sel.value;course=page=null;return show()}}
 let course,page,level;
-async function lessons(){const lv=level||me.level||LV[me.trade][0];
-const own=me.trade==1&&lv=='L3'?Object.entries(L3).flatMap(([c,a])=>a.map(([title,text,code,task])=>({course:c,title,text,code,task}))):[];
-for(const n of CO[me.trade])if(!own.some(x=>x.course==n)){const [text,code,task]=K[n];own.push({course:n,title:'Introduction',text,code,task})}
-let added=[];try{added=(await list('lessons',F.where('trade','==',me.trade))).filter(x=>x.level==lv).sort((a,b)=>a.at-b.at)}catch(e){card('Teacher lessons are not available yet.')}
+async function lessons(){const lv=lvl(),names=C[me.trade][LV[me.trade].indexOf(lv)].split('|');
+const own=names.flatMap(n=>(B[me.trade+lv+' '+n]||[]).map(([title,text,code,task])=>({course:n,title,text,code,task})));
+let added=[];try{added=(await list('lessons',...mineQ())).sort((a,b)=>a.at-b.at)}catch(e){card('Teacher lessons are not available yet.')}
 const all=[...own,...added],of=all.filter(x=>x.course==course),go=(c,p)=>{course=c;page=p;return show()};
 if(course&&of[page]){const x=of[page],c=card(course+': '+x.title);el('p',x.text,c);el('pre',x.code,c);el('p','Practice: '+x.task,c);el('p','Page '+(page+1)+' of '+of.length,c);
 button(c,'All courses',()=>go(null,null));if(page>0)button(c,'Back',()=>go(course,page-1));if(page<of.length-1)button(c,'Next',()=>go(course,page+1));
 if(x.id&&me.role=='teacher')button(c,'Delete lesson',async()=>{await F.deleteDoc(F.doc(db,'lessons',x.id));await go(null,null)});return}
 if(course){const c=card(course);button(c,'All courses',()=>go(null,null));of.forEach((x,i)=>button(c,(i+1)+'. '+x.title,()=>go(course,i)));return}
-const top=card('My level'),sel=el('select',null,top);LV[me.trade].forEach(x=>el('option',x,sel));sel.value=lv;sel.onchange=()=>{level=sel.value;return show()};
-for(const n of new Set(all.map(x=>x.course))){const c=card(n);el('p',all.filter(x=>x.course==n).length+' lesson(s)',c);button(c,'Open course',()=>go(n,null))}
-if(me.role=='teacher'){const c=card('Add a lesson for '+lv),f=['Course name','Lesson title','Explanation','Code example','Practice task'].map((h,i)=>field(c,h,i<2?'input':'textarea'));
-button(c,'Save lesson',async()=>{const [n,title,text,code,task]=f.map(e=>e.value.trim());if(!n||!title||!text)throw Error('Fill course, title and explanation');await F.addDoc(F.collection(db,'lessons'),{trade:me.trade,level:lv,course:n,title,text,code,task,at:Date.now()});await show()})}
+picker();
+for(const n of names){const c=card(n);el('p',all.filter(x=>x.course==n).length+' lesson(s)',c);button(c,'Open course',()=>go(n,null))}
+if(me.role=='teacher'){const c=card('Add a lesson for '+lv),pick=el('select',null,c),f=['Lesson title','Explanation','Code example (optional)','Practice task'].map((h,i)=>field(c,h,i?'textarea':'input'));names.forEach(x=>el('option',x,pick));
+button(c,'Save lesson',async()=>{const [title,text,code,task]=f.map(e=>e.value.trim()),n=pick.value;if(!title||!text)throw Error('Fill title and explanation');await F.addDoc(F.collection(db,'lessons'),{trade:me.trade,level:lv,course:n,title,text,code,task,at:Date.now()});await show()})}
 const o=card('Official sites and help');for(const [a,u] of [['NESA','https://www.nesa.gov.rw'],['RTB','https://www.rtb.gov.rw'],['REB','https://www.reb.gov.rw'],['AI helper','https://claude.ai']]){const l=el('a',a,o);l.href=u;l.target='_blank';l.rel='noopener'}}
 let me,uid,tab='Lessons';
 const el=(t,text,p)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;p&&p.append(e);return e};
@@ -78,26 +96,26 @@ if(view=='forgot'){button(c,'Send reset link',async()=>{if(!e.value.trim())throw
 async function show(){$('nav').replaceChildren();
 for(const x of ['Lessons','Study room','Exercises'])button($('nav'),x,()=>{tab=x;return show()});
 button($('nav'),'Sign out',()=>A.signOut(auth));$('m').replaceChildren();
-card('Welcome, '+me.name+' ('+me.role+')').append(T[me.trade]);
+card('Welcome, '+me.name+' ('+me.role+')').append(T[me.trade]+', '+(me.role=='student'?me.level:'teacher of this trade'));
 if(tab=='Lessons')await lessons();
 if(tab=='Study room'){const c=card('Study only. Never use during a test or exam.'),x=field(c,'Your idea or question','textarea');
 button(c,'Share',async()=>{if(!x.value.trim())return;await F.addDoc(F.collection(db,'posts'),{uid,name:me.name,text:x.value.trim(),at:Date.now()});await show()});
 for(const p of await list('posts',F.orderBy('at','desc'),F.limit(50))){const k=card(p.name);k.append(p.text);if(p.uid==uid||me.role!='student')button(k,'Remove',async()=>{await F.deleteDoc(F.doc(db,'posts',p.id));await show()})}}
-if(tab=='Exercises'){
-if(me.role=='teacher'){const c=card('New exercise for your trade'),q=field(c,'Question','textarea');button(c,'Assign',async()=>{if(!q.value.trim())return;await F.addDoc(F.collection(db,'tasks'),{trade:me.trade,question:q.value.trim()});await show()})}
-const tasks=await list('tasks',F.where('trade','==',me.trade));
-const ans=await list('answers',me.role=='student'?F.where('uid','==',uid):F.where('trade','==',me.trade));
+if(tab=='Exercises'){picker();
+if(me.role=='teacher'){const c=card('New exercise for '+lvl()),q=field(c,'Question','textarea');button(c,'Assign',async()=>{if(!q.value.trim())return;await F.addDoc(F.collection(db,'tasks'),{trade:me.trade,level:lvl(),question:q.value.trim()});await show()})}
+const tasks=await list('tasks',...mineQ());
+const ans=await list('answers',...(me.role=='student'?[F.where('uid','==',uid)]:mineQ()));
 if(me.role!='student'){const m=ans.filter(a=>a.mark!=null);card('Progress').append(ans.length+' answers, '+m.length+' marked, '+m.filter(a=>a.mark>=5).length+' passing')}
 if(!tasks.length)card('No exercises yet');
 for(const t of tasks){const c=card(t.question),mine=ans.filter(a=>a.task==t.id);
 if(me.role=='student'){const a=mine[0],x=field(c,'Your answer','textarea');x.value=a?.answer||'';
 if(a?.mark!=null)el('p','Marks: '+a.mark+'/10. '+a.feedback,c);
-button(c,'Send answer',async()=>{await F.setDoc(F.doc(db,'answers',t.id+'_'+uid),{task:t.id,uid,name:me.name,trade:me.trade,answer:x.value});await show()})}
+button(c,'Send answer',async()=>{await F.setDoc(F.doc(db,'answers',t.id+'_'+uid),{task:t.id,uid,name:me.name,trade:me.trade,level:me.level,answer:x.value});await show()})}
 else for(const a of mine){el('p',a.name+': '+a.answer,c);if(a.mark!=null)el('p','Marks: '+a.mark+'/10. '+a.feedback,c);
 if(me.role=='teacher'){const k=field(c,'Marks out of 10'),f=field(c,'How to correct it','textarea');k.type='number';
 button(c,'Send marks',async()=>{if(k.value===''||k.value<0||k.value>10)throw Error('Marks must be 0 to 10');await F.updateDoc(F.doc(db,'answers',a.id),{mark:+k.value,feedback:f.value});await show()})}}}}}
 A.onAuthStateChanged(auth,async u=>{if(!u){course=page=level=undefined;tab='Lessons';return login()}uid=u.uid;const r=F.doc(db,'users',uid);let s=await F.getDoc(r);
 const fresh=sessionStorage.getItem('new');
 if(!s.exists()){if(!fresh){$('m').textContent='Profile missing. Contact your administrator.';return}await F.setDoc(r,JSON.parse(fresh));s=await F.getDoc(r)}
-me=s.data();await show()});
+me=s.data();if(!LV[me.trade].includes(me.level)&&me.role=='student'){$('nav').replaceChildren();$('m').replaceChildren();const c=card('Choose your level (only once)'),sel=el('select',null,c);LV[me.trade].forEach(x=>el('option',x,sel));button(c,'Save',async()=>{await F.updateDoc(r,{level:sel.value});me.level=sel.value;await show()});return}await show()});
 </script></body></html>
