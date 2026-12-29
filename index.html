@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StudyTogether Rwanda</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#122033;font:16px/1.5 system-ui,sans-serif}header{background:#14508c;color:#fff;padding:16px;font-size:22px}nav,main{max-width:900px;margin:auto;padding:12px;display:flex;flex-wrap:wrap;gap:10px}main{flex-direction:column}.c{background:#fff;border:1px solid #c9d6e4;border-radius:10px;padding:14px;overflow-wrap:anywhere}input,select,textarea,button{font:inherit;min-height:44px;border-radius:8px;border:1px solid #c9d6e4;padding:8px 12px}input,select,textarea{width:100%;margin-bottom:8px}button{background:#14508c;color:#fff}a{display:inline-block;padding:6px 12px 6px 0}</style></head><body>
+<header>StudyTogether</header><nav id="nav"></nav><main id="m">Loading...</main>
+<script type="module">
+const V='https://www.gstatic.com/firebasejs/12.0.0/firebase-';
+const config={apiKey:"AIzaSyBKy-fcxKZUMqfq85uuaeWhfGD1xSaZqDU",authDomain:"studytogether-c79e6.firebaseapp.com",projectId:"studytogether-c79e6",appId:"1:286597936172:web:2f00f650b4ab9a56134d89"};
+const $=id=>document.getElementById(id);
+if(config.apiKey=='PASTE'){$('m').textContent='Setup needed: add your Firebase settings.';throw 0}
+const {initializeApp}=await import(V+'app.js'),A=await import(V+'auth.js'),F=await import(V+'firestore.js');
+const app=initializeApp(config),auth=A.getAuth(app),db=F.getFirestore(app);
+const T=['Software Programming & Embedded Systems (Y1-Y3)','Software Development (L3-L5)','Computer Systems & Architecture (L3-L5)','Networking & Internet Technology (L3-L5)','Accounting (Y1-Y3 or S4-S6)'];
+let me,uid,tab='Lessons';
+const el=(t,text,p)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;p&&p.append(e);return e};
+const card=title=>{const c=el('div',null,$('m'));c.className='c';el('b',title,c);el('br',null,c);return c};
+const field=(p,hint,t='input')=>{const e=el(t,null,p);e.placeholder=hint;e.setAttribute('aria-label',hint);return e};
+const button=(p,text,fn)=>{const b=el('button',text,p);b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){alert('Not done: '+(e.code||e.message))}b.disabled=false}};
+const list=async(name,...q)=>(await F.getDocs(F.query(F.collection(db,name),...q))).docs.map(d=>({id:d.id,...d.data()}));
+function login(){$('nav').replaceChildren();$('m').replaceChildren();const c=card('Sign in or create an account');
+const n=field(c,'Full name (new accounts)'),t=el('select',null,c);T.forEach((x,i)=>el('option',x,t).value=i);
+const e=field(c,'Email'),p=field(c,'Password (6 or more)');e.type='email';p.type='password';
+button(c,'Sign in',()=>A.signInWithEmailAndPassword(auth,e.value,p.value));
+button(c,'Create account',async()=>{if(!n.value.trim())throw Error('Type your name');sessionStorage.setItem('new',JSON.stringify({name:n.value.trim(),trade:+t.value,role:'student'}));await A.createUserWithEmailAndPassword(auth,e.value,p.value)})}
+async function show(){$('nav').replaceChildren();
+for(const x of ['Lessons','Study room','Exercises'])button($('nav'),x,()=>{tab=x;return show()});
+button($('nav'),'Sign out',()=>A.signOut(auth));$('m').replaceChildren();
+card(me.name+' ('+me.role+')').append(T[me.trade]);
+if(tab=='Lessons'){const c=card('Learn and official sites');
+const links=me.trade==4?[['Accounting','https://www.accountingcoach.com']]:[['Web lessons','https://www.w3schools.com'],['Python','https://docs.python.org/3/tutorial/'],['Node.js','https://nodejs.org/en/learn'],['C','https://www.learn-c.org']];
+for(const [a,u] of [...links,['NESA','https://www.nesa.gov.rw'],['RTB','https://www.rtb.gov.rw'],['REB','https://www.reb.gov.rw'],['AI helper','https://claude.ai']]){const l=el('a',a,c);l.href=u;l.target='_blank';l.rel='noopener'}}
+if(tab=='Study room'){const c=card('Study only. Never use during a test or exam.'),x=field(c,'Your idea or question','textarea');
+button(c,'Share',async()=>{if(!x.value.trim())return;await F.addDoc(F.collection(db,'posts'),{uid,name:me.name,text:x.value.trim(),at:Date.now()});await show()});
+for(const p of await list('posts',F.orderBy('at','desc'),F.limit(50))){const k=card(p.name);k.append(p.text);if(p.uid==uid||me.role!='student')button(k,'Remove',async()=>{await F.deleteDoc(F.doc(db,'posts',p.id));await show()})}}
+if(tab=='Exercises'){
+if(me.role=='teacher'){const c=card('New exercise for your trade'),q=field(c,'Question','textarea');button(c,'Assign',async()=>{if(!q.value.trim())return;await F.addDoc(F.collection(db,'tasks'),{trade:me.trade,question:q.value.trim()});await show()})}
+const tasks=await list('tasks',F.where('trade','==',me.trade));
+const ans=await list('answers',me.role=='student'?F.where('uid','==',uid):F.where('trade','==',me.trade));
+if(me.role!='student'){const m=ans.filter(a=>a.mark!=null);card('Progress').append(ans.length+' answers, '+m.length+' marked, '+m.filter(a=>a.mark>=5).length+' passing')}
+if(!tasks.length)card('No exercises yet');
+for(const t of tasks){const c=card(t.question),mine=ans.filter(a=>a.task==t.id);
+if(me.role=='student'){const a=mine[0],x=field(c,'Your answer','textarea');x.value=a?.answer||'';
+if(a?.mark!=null)el('p','Marks: '+a.mark+'/10. '+a.feedback,c);
+button(c,'Send answer',async()=>{await F.setDoc(F.doc(db,'answers',t.id+'_'+uid),{task:t.id,uid,name:me.name,trade:me.trade,answer:x.value});await show()})}
+else for(const a of mine){el('p',a.name+': '+a.answer,c);if(a.mark!=null)el('p','Marks: '+a.mark+'/10. '+a.feedback,c);
+if(me.role=='teacher'){const k=field(c,'Marks out of 10'),f=field(c,'How to correct it','textarea');k.type='number';
+button(c,'Send marks',async()=>{if(k.value===''||k.value<0||k.value>10)throw Error('Marks must be 0 to 10');await F.updateDoc(F.doc(db,'answers',a.id),{mark:+k.value,feedback:f.value});await show()})}}}}}
+A.onAuthStateChanged(auth,async u=>{if(!u)return login();uid=u.uid;const r=F.doc(db,'users',uid);let s=await F.getDoc(r);
+const fresh=sessionStorage.getItem('new');
+if(!s.exists()){if(!fresh){$('m').textContent='Profile missing. Contact your administrator.';return}await F.setDoc(r,JSON.parse(fresh));s=await F.getDoc(r)}
+me=s.data();await show()});
+</script></body></html>
