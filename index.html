@@ -94,10 +94,16 @@ if(view=='in'){button(c,'Sign in',()=>A.signInWithEmailAndPassword(auth,e.value.
 if(view=='new'){button(c,'Create account',async()=>{if(!n.value.trim())throw Error('Type your name');sessionStorage.setItem('new',JSON.stringify({name:n.value.trim(),trade:+t.value,level:lv.value,role:'student'}));await A.createUserWithEmailAndPassword(auth,e.value.trim(),p.value)});link('I already have an account','in')}
 if(view=='forgot'){button(c,'Send reset link',async()=>{if(!e.value.trim())throw Error('Type your email');await A.sendPasswordResetEmail(auth,e.value.trim());alert('If an account uses this email, a reset link was sent. Check Spam too.')});link('Back to sign in','in')}}
 async function show(){$('nav').replaceChildren();
-for(const x of ['Lessons','Study room','Exercises'])button($('nav'),x,()=>{tab=x;return show()});
+for(const x of ['Lessons','Study room','Exercises','Questions'])button($('nav'),x,()=>{tab=x;return show()});
 button($('nav'),'Sign out',()=>A.signOut(auth));$('m').replaceChildren();
 card('Welcome, '+me.name+' ('+me.role+')').append(T[me.trade]+', '+(me.role=='student'?me.level:'teacher of this trade'));
 if(tab=='Lessons')await lessons();
+if(tab=='Questions'){picker();
+if(me.role=='student'){const c=card('Ask your teacher'),q=field(c,'Your question','textarea');button(c,'Send question',async()=>{if(!q.value.trim())return;await F.addDoc(F.collection(db,'questions'),{uid,name:me.name,trade:me.trade,level:me.level,question:q.value.trim(),at:Date.now()});await show()})}
+const all=(await list('questions',...(me.role=='student'?[F.where('uid','==',uid)]:mineQ()))).sort((a,b)=>b.at-a.at);
+if(!all.length)card('No questions yet');
+for(const x of all){const c=card(x.name);el('p',x.question,c);el('p',x.reply?'Teacher: '+x.reply:'Waiting for a reply',c);
+if(me.role=='teacher'){const r=field(c,'Your reply','textarea');r.value=x.reply||'';button(c,'Send reply',async()=>{if(!r.value.trim())return;await F.updateDoc(F.doc(db,'questions',x.id),{reply:r.value.trim()});await show()})}}}
 if(tab=='Study room'){const c=card('Study only. Never use during a test or exam.'),x=field(c,'Your idea or question','textarea');
 button(c,'Share',async()=>{if(!x.value.trim())return;await F.addDoc(F.collection(db,'posts'),{uid,name:me.name,text:x.value.trim(),at:Date.now()});await show()});
 for(const p of await list('posts',F.orderBy('at','desc'),F.limit(50))){const k=card(p.name);k.append(p.text);if(p.uid==uid||me.role!='student')button(k,'Remove',async()=>{await F.deleteDoc(F.doc(db,'posts',p.id));await show()})}}
