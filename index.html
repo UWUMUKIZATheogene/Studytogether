@@ -29,7 +29,36 @@ Networking:['An IP address identifies a device. A router connects networks.','19
 'Debit and credit':['Each transaction has equal debits and credits.','Buy a desk for cash:\nDebit Furniture 40,000\nCredit Cash 40,000','Record rent paid in cash.']};
 const web=['HTML','CSS','JavaScript'];
 const CO=[['C','C++','Embedded systems','Python',...web],[...web,'PHP','Python','Node.js','React','C','C++','C#','Ruby'],['Computer architecture','C','C++','Python','Networking'],['Networking','Python',...web,'PHP'],['Accounting equation','Debit and credit']];
-let level;
+const L3={HTML:[
+['Page structure','Every page has a head (information) and a body (what you see).','<!doctype html>\n<html>\n<head><title>Me</title></head>\n<body><h1>Hello</h1></body>\n</html>','Create a page about yourself.'],
+['Links and images','a makes a link. img shows a picture; alt describes it.','<a href="https://www.rtb.gov.rw">RTB</a>\n<img src="school.jpg" alt="My school">','Add two links to your page.'],
+['Lists and tables','ul makes a list. table shows rows and columns.','<ul><li>Maths</li></ul>\n<table><tr><th>Name</th><td>Aline</td></tr></table>','Make your weekly timetable.'],
+['Forms','Forms collect information. A label tells users what to type.','<label>Name <input type="text"></label>\n<button>Send</button>','Make a registration form.']],
+CSS:[
+['Selectors','A selector chooses which elements to style.','p { color: green; }\n.title { font-size: 24px; }','Style one paragraph using a class.'],
+['Box model','Each element has content, padding, border and margin.','.box {\n  padding: 10px;\n  border: 1px solid;\n  margin: 20px;\n}','Draw three spaced boxes.'],
+['Flexbox','Flexbox arranges items in rows or columns.','.row { display: flex; gap: 8px; flex-wrap: wrap; }','Put three cards side by side.'],
+['Responsive design','Media queries change the layout on small screens.','@media (max-width: 600px) {\n  .row { flex-direction: column; }\n}','Make your page fit a phone.']],
+JavaScript:[
+['Variables','Variables store values. const cannot be reassigned.','const name = "Eric";\nlet marks = 60;','Store your name and age.'],
+['Conditions','if runs code only when something is true.','if (marks >= 50) console.log("Pass");\nelse console.log("Try again");','Show a grade for a mark.'],
+['Loops','A loop repeats code.','for (let i = 1; i <= 5; i++) console.log(i);','Print the table of 7.'],
+['Functions and events','A function is reusable code. An event can run it.','function greet() { alert("Hi"); }\ndocument.querySelector("button").onclick = greet;','Make a button that shows the time.']]};
+let course,page,level;
+async function lessons(){const lv=level||me.level||LV[me.trade][0];
+const own=me.trade==1&&lv=='L3'?Object.entries(L3).flatMap(([c,a])=>a.map(([title,text,code,task])=>({course:c,title,text,code,task}))):[];
+for(const n of CO[me.trade])if(!own.some(x=>x.course==n)){const [text,code,task]=K[n];own.push({course:n,title:'Introduction',text,code,task})}
+let added=[];try{added=(await list('lessons',F.where('trade','==',me.trade))).filter(x=>x.level==lv).sort((a,b)=>a.at-b.at)}catch(e){card('Teacher lessons are not available yet.')}
+const all=[...own,...added],of=all.filter(x=>x.course==course),go=(c,p)=>{course=c;page=p;return show()};
+if(course&&of[page]){const x=of[page],c=card(course+': '+x.title);el('p',x.text,c);el('pre',x.code,c);el('p','Practice: '+x.task,c);el('p','Page '+(page+1)+' of '+of.length,c);
+button(c,'All courses',()=>go(null,null));if(page>0)button(c,'Back',()=>go(course,page-1));if(page<of.length-1)button(c,'Next',()=>go(course,page+1));
+if(x.id&&me.role=='teacher')button(c,'Delete lesson',async()=>{await F.deleteDoc(F.doc(db,'lessons',x.id));await go(null,null)});return}
+if(course){const c=card(course);button(c,'All courses',()=>go(null,null));of.forEach((x,i)=>button(c,(i+1)+'. '+x.title,()=>go(course,i)));return}
+const top=card('My level'),sel=el('select',null,top);LV[me.trade].forEach(x=>el('option',x,sel));sel.value=lv;sel.onchange=()=>{level=sel.value;return show()};
+for(const n of new Set(all.map(x=>x.course))){const c=card(n);el('p',all.filter(x=>x.course==n).length+' lesson(s)',c);button(c,'Open course',()=>go(n,null))}
+if(me.role=='teacher'){const c=card('Add a lesson for '+lv),f=['Course name','Lesson title','Explanation','Code example','Practice task'].map((h,i)=>field(c,h,i<2?'input':'textarea'));
+button(c,'Save lesson',async()=>{const [n,title,text,code,task]=f.map(e=>e.value.trim());if(!n||!title||!text)throw Error('Fill course, title and explanation');await F.addDoc(F.collection(db,'lessons'),{trade:me.trade,level:lv,course:n,title,text,code,task,at:Date.now()});await show()})}
+const o=card('Official sites and help');for(const [a,u] of [['NESA','https://www.nesa.gov.rw'],['RTB','https://www.rtb.gov.rw'],['REB','https://www.reb.gov.rw'],['AI helper','https://claude.ai']]){const l=el('a',a,o);l.href=u;l.target='_blank';l.rel='noopener'}}
 let me,uid,tab='Lessons';
 const el=(t,text,p)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;p&&p.append(e);return e};
 const card=title=>{const c=el('div',null,$('m'));c.className='c';el('b',title,c);el('br',null,c);return c};
@@ -45,9 +74,7 @@ async function show(){$('nav').replaceChildren();
 for(const x of ['Lessons','Study room','Exercises'])button($('nav'),x,()=>{tab=x;return show()});
 button($('nav'),'Sign out',()=>A.signOut(auth));$('m').replaceChildren();
 card('Welcome, '+me.name+' ('+me.role+')').append(T[me.trade]);
-if(tab=='Lessons'){const top=card('My level'),sel=el('select',null,top);LV[me.trade].forEach(x=>el('option',x,sel));sel.value=level||me.level||LV[me.trade][0];sel.onchange=()=>level=sel.value;
-for(const name of CO[me.trade]){const [info,code,task]=K[name],c=card(name),d=el('details',null,c);el('summary','Open lesson',d);el('p',info,d);el('pre',code,d);el('p','Practice: '+task,d)}
-const c=card('Official sites and help');for(const [a,u] of [['NESA','https://www.nesa.gov.rw'],['RTB','https://www.rtb.gov.rw'],['REB','https://www.reb.gov.rw'],['AI helper','https://claude.ai']]){const l=el('a',a,c);l.href=u;l.target='_blank';l.rel='noopener'}}
+if(tab=='Lessons')await lessons();
 if(tab=='Study room'){const c=card('Study only. Never use during a test or exam.'),x=field(c,'Your idea or question','textarea');
 button(c,'Share',async()=>{if(!x.value.trim())return;await F.addDoc(F.collection(db,'posts'),{uid,name:me.name,text:x.value.trim(),at:Date.now()});await show()});
 for(const p of await list('posts',F.orderBy('at','desc'),F.limit(50))){const k=card(p.name);k.append(p.text);if(p.uid==uid||me.role!='student')button(k,'Remove',async()=>{await F.deleteDoc(F.doc(db,'posts',p.id));await show()})}}
