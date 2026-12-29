@@ -65,11 +65,16 @@ const card=title=>{const c=el('div',null,$('m'));c.className='c';el('b',title,c)
 const field=(p,hint,t='input')=>{const e=el(t,null,p);e.placeholder=hint;e.setAttribute('aria-label',hint);return e};
 const button=(p,text,fn)=>{const b=el('button',text,p);b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){alert('Not done: '+(e.code||e.message))}b.disabled=false}};
 const list=async(name,...q)=>(await F.getDocs(F.query(F.collection(db,name),...q))).docs.map(d=>({id:d.id,...d.data()}));
-function login(){$('nav').replaceChildren();$('m').replaceChildren();const c=card('Sign in or create an account');
-const n=field(c,'Full name (new accounts)'),t=el('select',null,c);T.forEach((x,i)=>el('option',x,t).value=i);const lv=el('select',null,c);const fill=()=>{lv.replaceChildren();LV[t.value].forEach(x=>el('option',x,lv))};t.onchange=fill;fill();
-const e=field(c,'Email'),p=field(c,'Password (6 or more)');e.type='email';p.type='password';
-button(c,'Sign in',()=>A.signInWithEmailAndPassword(auth,e.value,p.value));
-button(c,'Create account',async()=>{if(!n.value.trim())throw Error('Type your name');sessionStorage.setItem('new',JSON.stringify({name:n.value.trim(),trade:+t.value,level:lv.value,role:'student'}));await A.createUserWithEmailAndPassword(auth,e.value,p.value)})}
+function login(view='in'){$('nav').replaceChildren();$('m').replaceChildren();
+const c=card(view=='new'?'Create account':view=='forgot'?'Forgot password':'Sign in');
+const link=(text,v)=>button(el('p',null,c),text,()=>login(v));
+let n,t,lv;
+if(view=='new'){n=field(c,'Full name');t=el('select',null,c);T.forEach((x,i)=>el('option',x,t).value=i);lv=el('select',null,c);t.onchange=()=>{lv.replaceChildren();LV[t.value].forEach(x=>el('option',x,lv))};t.onchange()}
+const e=field(c,'Email');e.type='email';let p;
+if(view!='forgot'){p=field(c,view=='new'?'New password (6 or more)':'Password');p.type='password'}
+if(view=='in'){button(c,'Sign in',()=>A.signInWithEmailAndPassword(auth,e.value.trim(),p.value));link('Forgot password?','forgot');link('Create a new account','new')}
+if(view=='new'){button(c,'Create account',async()=>{if(!n.value.trim())throw Error('Type your name');sessionStorage.setItem('new',JSON.stringify({name:n.value.trim(),trade:+t.value,level:lv.value,role:'student'}));await A.createUserWithEmailAndPassword(auth,e.value.trim(),p.value)});link('I already have an account','in')}
+if(view=='forgot'){button(c,'Send reset link',async()=>{if(!e.value.trim())throw Error('Type your email');await A.sendPasswordResetEmail(auth,e.value.trim());alert('If an account uses this email, a reset link was sent. Check Spam too.')});link('Back to sign in','in')}}
 async function show(){$('nav').replaceChildren();
 for(const x of ['Lessons','Study room','Exercises'])button($('nav'),x,()=>{tab=x;return show()});
 button($('nav'),'Sign out',()=>A.signOut(auth));$('m').replaceChildren();
@@ -91,7 +96,7 @@ button(c,'Send answer',async()=>{await F.setDoc(F.doc(db,'answers',t.id+'_'+uid)
 else for(const a of mine){el('p',a.name+': '+a.answer,c);if(a.mark!=null)el('p','Marks: '+a.mark+'/10. '+a.feedback,c);
 if(me.role=='teacher'){const k=field(c,'Marks out of 10'),f=field(c,'How to correct it','textarea');k.type='number';
 button(c,'Send marks',async()=>{if(k.value===''||k.value<0||k.value>10)throw Error('Marks must be 0 to 10');await F.updateDoc(F.doc(db,'answers',a.id),{mark:+k.value,feedback:f.value});await show()})}}}}}
-A.onAuthStateChanged(auth,async u=>{if(!u)return login();uid=u.uid;const r=F.doc(db,'users',uid);let s=await F.getDoc(r);
+A.onAuthStateChanged(auth,async u=>{if(!u){course=page=level=undefined;tab='Lessons';return login()}uid=u.uid;const r=F.doc(db,'users',uid);let s=await F.getDoc(r);
 const fresh=sessionStorage.getItem('new');
 if(!s.exists()){if(!fresh){$('m').textContent='Profile missing. Contact your administrator.';return}await F.setDoc(r,JSON.parse(fresh));s=await F.getDoc(r)}
 me=s.data();await show()});
