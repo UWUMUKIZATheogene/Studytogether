@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StudyTogether Rwanda</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#122033;font:16px/1.5 system-ui,sans-serif}header{background:#14508c;color:#fff;padding:16px;font-size:22px}nav,main{max-width:900px;margin:auto;padding:12px;display:flex;flex-wrap:wrap;gap:10px}main{flex-direction:column}.c{background:#fff;border:1px solid #c9d6e4;border-radius:10px;padding:14px;overflow-wrap:anywhere}input,select,textarea,button{font:inherit;min-height:44px;border-radius:8px;border:1px solid #c9d6e4;padding:8px 12px}input,select,textarea{width:100%;margin-bottom:8px}button{background:#14508c;color:#fff}a{display:inline-block;padding:6px 12px 6px 0}</style></head><body>
-<header>StudyTogether</header><nav id="nav"></nav><main id="m">Loading...</main>
+<style>*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#122033;font:16px/1.5 system-ui,sans-serif}header{background:linear-gradient(120deg,#14508c,#0c8a7b);color:#fff;padding:20px 16px;text-align:center;font-size:24px;font-weight:700}header small{display:block;font-size:14px;font-weight:400}nav,main{max-width:960px;margin:auto;padding:12px;display:flex;flex-wrap:wrap;gap:10px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start}.c{background:#fff;border-top:5px solid #0c8a7b;border-radius:14px;padding:14px;box-shadow:0 2px 8px #0002;overflow-wrap:anywhere}input,select,textarea,button{font:inherit;min-height:46px;border-radius:10px;border:1px solid #c9d6e4;padding:8px 14px}input,select,textarea{width:100%;margin-bottom:8px}button{background:#14508c;color:#fff;font-weight:600;cursor:pointer}summary{cursor:pointer;font-weight:700;padding:8px 0}pre{background:#122033;color:#e8f4ff;padding:10px;border-radius:8px;overflow-x:auto}a{display:inline-block;padding:6px 14px 6px 0}</style></head><body>
+<header>StudyTogether Rwanda<small>Learn, share and grow together</small></header><nav id="nav"></nav><main id="m">Loading...</main>
 <script type="module">
 const V='https://www.gstatic.com/firebasejs/12.0.0/firebase-';
 const config={apiKey:"AIzaSyBKy-fcxKZUMqfq85uuaeWhfGD1xSaZqDU",authDomain:"studytogether-c79e6.firebaseapp.com",projectId:"studytogether-c79e6",appId:"1:286597936172:web:2f00f650b4ab9a56134d89"};
@@ -9,6 +9,27 @@ if(config.apiKey=='PASTE'){$('m').textContent='Setup needed: add your Firebase s
 const {initializeApp}=await import(V+'app.js'),A=await import(V+'auth.js'),F=await import(V+'firestore.js');
 const app=initializeApp(config),auth=A.getAuth(app),db=F.getFirestore(app);
 const T=['Software Programming & Embedded Systems (Y1-Y3)','Software Development (L3-L5)','Computer Systems & Architecture (L3-L5)','Networking & Internet Technology (L3-L5)','Accounting (Y1-Y3 or S4-S6)'];
+const LV=[['Y1','Y2','Y3'],['L3','L4','L5'],['L3','L4','L5'],['L3','L4','L5'],['Y1','Y2','Y3','S4','S5','S6']];
+const K={
+HTML:['HTML gives a web page its structure using tags.','<h1>My school</h1>\n<p>Welcome!</p>','Make a page with a heading and a list of 3 subjects.'],
+CSS:['CSS controls colors, sizes and layout.','h1 { color: blue; }\np { font-size: 18px; }','Give your page a background color.'],
+JavaScript:['JavaScript makes pages react to users.','let name = "Aline";\nalert("Hello " + name);','Change the message to show your name and class.'],
+PHP:['PHP runs on a server and builds pages.','<?php\n$marks = 70;\necho $marks >= 50 ? "Pass" : "Fail";','Print Excellent when marks are 80 or more.'],
+Python:['Python is easy to read. A for loop repeats work.','for i in range(1, 4):\n    print(i)','Print the numbers 1 to 10.'],
+'Node.js':['Node.js runs JavaScript outside the browser.','const http = require("http");\nhttp.createServer((q, r) => r.end("Hi")).listen(3000);','Change the reply to your name.'],
+C:['C is used for systems and microcontrollers.','#include <stdio.h>\nint main(void) {\n  printf("Hello\\n");\n  return 0;\n}','Add two numbers and print the result.'],
+'C++':['C++ adds classes and more tools to C.','#include <iostream>\nint main() {\n  std::cout << "Hello";\n}','Read a number and print its double.'],
+'C#':['C# is used for Windows apps, web and games.','Console.WriteLine("Hello");','Store your age in a variable and print it.'],
+Ruby:['Ruby is a short, readable language.','3.times { puts "Study" }','Print your name 5 times.'],
+React:['React builds pages from reusable components.','function Hello() {\n  return <h1>Hello</h1>;\n}','Make a component showing your trade.'],
+'Embedded systems':['A microcontroller reads inputs and controls outputs. This Arduino code blinks an LED.','void setup() { pinMode(13, OUTPUT); }\nvoid loop() {\n  digitalWrite(13, HIGH); delay(500);\n  digitalWrite(13, LOW); delay(500);\n}','Make the LED blink more slowly.'],
+'Computer architecture':['The CPU fetches, decodes and executes instructions. Computers use binary.','13 in decimal = 1101 in binary\n8 + 4 + 0 + 1 = 13','Convert 25 to binary.'],
+Networking:['An IP address identifies a device. A router connects networks.','192.168.1.10 /24\nNetwork: 192.168.1.0\nUsable hosts: 254','Name the network of 192.168.5.77 /24.'],
+'Accounting equation':['What a business owns equals what it owes plus the owner’s share.','Assets = Liabilities + Capital\n500,000 = 200,000 + 300,000','Assets are 900,000 and liabilities 350,000. Find capital.'],
+'Debit and credit':['Each transaction has equal debits and credits.','Buy a desk for cash:\nDebit Furniture 40,000\nCredit Cash 40,000','Record rent paid in cash.']};
+const web=['HTML','CSS','JavaScript'];
+const CO=[['C','C++','Embedded systems','Python',...web],[...web,'PHP','Python','Node.js','React','C','C++','C#','Ruby'],['Computer architecture','C','C++','Python','Networking'],['Networking','Python',...web,'PHP'],['Accounting equation','Debit and credit']];
+let level;
 let me,uid,tab='Lessons';
 const el=(t,text,p)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;p&&p.append(e);return e};
 const card=title=>{const c=el('div',null,$('m'));c.className='c';el('b',title,c);el('br',null,c);return c};
@@ -16,17 +37,17 @@ const field=(p,hint,t='input')=>{const e=el(t,null,p);e.placeholder=hint;e.setAt
 const button=(p,text,fn)=>{const b=el('button',text,p);b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){alert('Not done: '+(e.code||e.message))}b.disabled=false}};
 const list=async(name,...q)=>(await F.getDocs(F.query(F.collection(db,name),...q))).docs.map(d=>({id:d.id,...d.data()}));
 function login(){$('nav').replaceChildren();$('m').replaceChildren();const c=card('Sign in or create an account');
-const n=field(c,'Full name (new accounts)'),t=el('select',null,c);T.forEach((x,i)=>el('option',x,t).value=i);
+const n=field(c,'Full name (new accounts)'),t=el('select',null,c);T.forEach((x,i)=>el('option',x,t).value=i);const lv=el('select',null,c);const fill=()=>{lv.replaceChildren();LV[t.value].forEach(x=>el('option',x,lv))};t.onchange=fill;fill();
 const e=field(c,'Email'),p=field(c,'Password (6 or more)');e.type='email';p.type='password';
 button(c,'Sign in',()=>A.signInWithEmailAndPassword(auth,e.value,p.value));
-button(c,'Create account',async()=>{if(!n.value.trim())throw Error('Type your name');sessionStorage.setItem('new',JSON.stringify({name:n.value.trim(),trade:+t.value,role:'student'}));await A.createUserWithEmailAndPassword(auth,e.value,p.value)})}
+button(c,'Create account',async()=>{if(!n.value.trim())throw Error('Type your name');sessionStorage.setItem('new',JSON.stringify({name:n.value.trim(),trade:+t.value,level:lv.value,role:'student'}));await A.createUserWithEmailAndPassword(auth,e.value,p.value)})}
 async function show(){$('nav').replaceChildren();
 for(const x of ['Lessons','Study room','Exercises'])button($('nav'),x,()=>{tab=x;return show()});
 button($('nav'),'Sign out',()=>A.signOut(auth));$('m').replaceChildren();
-card(me.name+' ('+me.role+')').append(T[me.trade]);
-if(tab=='Lessons'){const c=card('Learn and official sites');
-const links=me.trade==4?[['Accounting','https://www.accountingcoach.com']]:[['Web lessons','https://www.w3schools.com'],['Python','https://docs.python.org/3/tutorial/'],['Node.js','https://nodejs.org/en/learn'],['C','https://www.learn-c.org']];
-for(const [a,u] of [...links,['NESA','https://www.nesa.gov.rw'],['RTB','https://www.rtb.gov.rw'],['REB','https://www.reb.gov.rw'],['AI helper','https://claude.ai']]){const l=el('a',a,c);l.href=u;l.target='_blank';l.rel='noopener'}}
+card('Welcome, '+me.name+' ('+me.role+')').append(T[me.trade]);
+if(tab=='Lessons'){const top=card('My level'),sel=el('select',null,top);LV[me.trade].forEach(x=>el('option',x,sel));sel.value=level||me.level||LV[me.trade][0];sel.onchange=()=>level=sel.value;
+for(const name of CO[me.trade]){const [info,code,task]=K[name],c=card(name),d=el('details',null,c);el('summary','Open lesson',d);el('p',info,d);el('pre',code,d);el('p','Practice: '+task,d)}
+const c=card('Official sites and help');for(const [a,u] of [['NESA','https://www.nesa.gov.rw'],['RTB','https://www.rtb.gov.rw'],['REB','https://www.reb.gov.rw'],['AI helper','https://claude.ai']]){const l=el('a',a,c);l.href=u;l.target='_blank';l.rel='noopener'}}
 if(tab=='Study room'){const c=card('Study only. Never use during a test or exam.'),x=field(c,'Your idea or question','textarea');
 button(c,'Share',async()=>{if(!x.value.trim())return;await F.addDoc(F.collection(db,'posts'),{uid,name:me.name,text:x.value.trim(),at:Date.now()});await show()});
 for(const p of await list('posts',F.orderBy('at','desc'),F.limit(50))){const k=card(p.name);k.append(p.text);if(p.uid==uid||me.role!='student')button(k,'Remove',async()=>{await F.deleteDoc(F.doc(db,'posts',p.id));await show()})}}
